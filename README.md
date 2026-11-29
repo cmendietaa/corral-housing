@@ -9,9 +9,13 @@ Save places from any listing site, see them on one map, rank them against what m
 
 ![A walkthrough of the demo board: opening a place from its map pin, moving a card on the Status tab, then Rank and Compare](docs/screenshots/walkthrough.gif)
 
-## Why
+## Why I built it
 
-UCSB roommate groups look for a whole house or apartment together, but the search happens in a group chat: links get buried, nobody compares places the same way, and it's unclear who was supposed to call the landlord. Corral keeps the shortlist, the comparison and the follow-ups in one shared place. See [PRD.md](PRD.md) for the product brief.
+Finding off-campus housing in Isla Vista is stressful, and I've been through it. You start months early, often before you know who you'll live with. The listings are spread across different websites and property managers, it's hard to tell which managers are good and which to avoid, and if you're new to IV you don't know where half the streets are yet. Every place you like turns into another open tab, and soon you're keeping track of all of them in your head.
+
+Finding places isn't even the hardest part. Following through is. It's easy to save a listing, mean to ask for a tour, and put it off, but in IV the good places go fast.
+
+Corral is the tool I wanted: one shared board where a roommate group keeps every place it finds, so you can close the tab and stop holding it all in your head. It makes your priorities clear and always shows the next step and who's taking it. The [product brief](docs/product.md) has the details.
 
 ## What it does
 
@@ -24,7 +28,7 @@ UCSB roommate groups look for a whole house or apartment together, but the searc
 | **Rank** | Set must-haves (max rent per person, bedrooms, move-in date, laundry, parking) and how much each factor counts. Places that fit are scored out of 5 stars with the reasons beside them ("about 1 min bike to campus", "only $200 under your max"); the rest are held back with what's missing. Priorities are per person, kept on their device. |
 | **Rent splitting** | Each place records whether its price is for the whole place, per person, or just your part (sublets). Set how many people will live there, including spots to fill. The split starts undecided and shows a range (a spot in a shared room up to a room of your own), then can be set evenly, by room (a single pays about a third more than a spot in a double), or by hand, with the total checking itself. Rank uses your own share once a split names you. |
 | **Compare** | Rope in two or three places for a side-by-side table in a fixed row order, with the best value per row highlighted. Unknown rent never counts as "within budget". |
-| **Follow-through** | Six PRD statuses (Considering to Unavailable), a shortlist star, and one next step per place with an owner and a due date. A Status tab shows the kanban. |
+| **Follow-through** | Six statuses (Considering to Unavailable), a shortlist star, and one next step per place with an owner and a due date. A Status tab shows the kanban. |
 | **Private boards** | Google sign-in, invite links that expire after 7 days, and Postgres row-level security so only members can read or write a board. |
 | **Tour photos** | Roommates add up to 8 photos per place from a tour; the first replaces Street View everywhere the place appears. Photos are shrunk in the browser (which also strips GPS and other EXIF data) and stored in a private Supabase bucket readable only by board members. |
 | **Live + commute** | Roommates' changes appear without reloading (on the demo, open it in two tabs to see it). Each pinned place shows about how long the bike and walk to UCSB is, and Compare highlights the shortest. |
@@ -44,37 +48,9 @@ UCSB roommate groups look for a whole house or apartment together, but the searc
 
 ![The Status tab: a tall fence board for each stage and a Washed out shore](docs/screenshots/status.png)
 
-## Design identity
+## Design
 
-Corral should be recognizable from any cropped screenshot. The palette (sunset, sea, shell, glass, stone) and type (Caprasimo for display, Figtree for text) are set; what makes a screen *Corral* is that it uses our motifs instead of generic UI. Every new screen and component borrows at least one.
-
-**The motifs** (shared pieces in `components/brand/motifs.tsx`, styles in `app/globals.css`):
-
-| Motif | Looks like | Use it for |
-|---|---|---|
-| Fence boards | Tall round-topped boards in the five fence colors | Counts ("rounded up 7"), progress, loading, dividers, the roommate pills |
-| The setting sun | A pale sun half under the horizon | "Corral found this" marks (never a sparkle), empty states, loading (the sun sinks) |
-| The stripe | Sunset into sea, four bands | Band edges, active tabs, the top edge of a card |
-| The wave edge | Scallops, 28px apart | Where sand meets sea: dark strips, toasts, the bottom of the band |
-| The lasso | A rope loop with a knot | "Round it up": drop zones are rope loops, missing facts are roped off (dashed) |
-| Rent tags | Hanging price tags | Map pins and prices |
-| The lasso toggle | The rope loop with "Rope in" / "Roped in" | Picking places to compare (always with its label) |
-| The empty lot | Pale sky, the sun sitting on a fence | Any place without a photo |
-| Fit stars | Five sunset stars with the score out of 5 beside them ("4.3 · Great fit") | A place's rank score; stars are familiar, so this one stays a star |
-| Rope-tag buttons | The rent-tag shape with a knot | One-tap moves ("Move to Tour scheduled") |
-| The open gate | Two posts, gate boards swung open | Signing in, loading a board ("Opening the gate…") |
-
-**Rules**
-
-- Place photos are plain rounded rectangles everywhere (like the Status cards): photos read best without a shaped frame.
-- Motifs for decoration, counts and scenes; familiar symbols for controls. A button whose meaning isn't obvious gets a familiar symbol (a star for the shortlist) or a word ("Best", "Rope in"). One symbol, one meaning: the little sun only ever means "Corral found this in the listing".
-- No generic stand-ins: no sparkles for AI, no pale info boxes with an icon, no stock dashed buttons, no stock icons where a motif or a small Corral scene says more. Lucide is fine for plain controls (close, back, plus, minus).
-- Little small print. A heading doesn't need a sentence under it. Keep a helper line only when it tells people something they'd otherwise miss (a per-person split, a pin's bike time, why a site can't be read); explain a pattern once, not on every field.
-- Moments, not cuts. Loading is a scene (the sun sets as the fence goes up), and it lands before moving on (the count, then the next screen rises in). Respect reduced motion.
-- One voice: round it up, into the corral, still in the running, washed out, rounded up 6 details.
-- Check new UI in Safari's engine too (`npx playwright test --project=safari`), not just Chrome.
-
-Sketches and alternatives live on the design canvas ("Corral Housing Design Review").
+Corral has its own look so any cropped screenshot is recognizable: a sunset-into-sea palette, Caprasimo and Figtree, and a small set of motifs (fence boards, the setting sun, the wave edge, the lasso, rent tags) used in place of generic UI. Motion is short and shows where things go, and stays still for reduced motion. The motifs and the rules for using them are in [docs/design.md](docs/design.md).
 
 ## Architecture
 
@@ -105,7 +81,7 @@ supabase/tests/         rls_check.sql: owner, invited member, outsider and anon 
 ## Tradeoffs and decisions
 
 - **Google sign-in only.** Supabase's built-in email sender is rate-limited, so magic links could fail during a review.
-- **One next step per place**, stored on the listing rather than in its own table. It matches the PRD and keeps RLS to one check per table.
+- **One next step per place**, stored on the listing rather than in its own table. It keeps the model simple and RLS to one check per table.
 - **No scraping; one careful page read.** Fill from link fetches only the page a person pasted, when they ask. Sites whose terms forbid apps reading their listings (Zillow, Apartments.com, Craigslist, Realtor.com, Redfin, Facebook) are never fetched and fall back to paste or screenshot (`lib/link-import/sites.ts`). Listing photos are offered on the check screen, none chosen; only the ones a person picks are downloaded and saved with the group's photos, and never from the skip-list sites. Otherwise robots.txt is respected, bot checks and refusals are taken as a no, private and internal addresses are refused when the socket connects, and only facts come back for review; nothing from the page is stored.
 - **Live updates reload the snapshot.** Supabase Realtime streams listing and member changes (filtered by RLS, so only members hear them); the board refetches after a 300 ms debounce instead of merging events, which is simpler and fine at a few changes a day.
 - **Tour photos: index first, then upload.** A `listing_photos` row is inserted first (RLS checks membership and an 8-photo cap), the storage path is derived from it in Postgres, and the bucket's policy only accepts uploads to indexed paths, so the table and bucket can't drift and nobody can drop arbitrary files in. Signed links last an hour and the board refreshes them.
@@ -153,4 +129,4 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · Motion · Su
 
 ---
 
-Not affiliated with UCSB. Demo data is fictional. See [PLAN.md](PLAN.md) for the build plan.
+Not affiliated with UCSB. Demo data is fictional.

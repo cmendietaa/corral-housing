@@ -9,9 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "eval": "vitest run --config vitest.eval.config.mts",
-    "eval:screens": "node --no-warnings eval/render-screens.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/caprasimo": "^5.3.0",
