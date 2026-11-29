@@ -215,3 +215,21 @@ test("the split starts undecided as a range, and can be set evenly or by hand", 
   await expect(editor).toBeHidden();
   await expect(page.getByText("$1,200 each").filter({ visible: true }).first()).toBeVisible();
 });
+
+test("a room split can drop a room so the group shares a double", async ({ page }) => {
+  await openDemo(page);
+  // Del Playa: $7,200, 5 bedrooms, 4 of us. It starts as four singles.
+  if (isPhone(page)) await page.getByRole("button", { name: "Del Playa, 6680", exact: true }).click();
+  else await page.locator("section[aria-label=Places] li").filter({ hasText: "Del Playa, 6680" }).click();
+  const split = page.getByText("not decided").filter({ visible: true }).first().locator("..").locator("..");
+  await split.getByRole("button", { name: "Change" }).click();
+  const editor = page.getByRole("dialog", { name: /How you'll split \$7,200/ });
+  await editor.getByText("By room", { exact: true }).click();
+  await editor.getByRole("radiogroup", { name: "Room 1" }).getByText("Double", { exact: true }).click();
+  await expect(editor.getByText("These rooms fit 5; 4 are living here.")).toBeVisible();
+  await editor.getByRole("button", { name: "Remove room 4" }).click();
+  await expect(editor.getByText("A single pays more than a spot in a shared room.")).toBeVisible();
+  await editor.getByRole("button", { name: "Save split" }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByText("$1,543–$2,057 each").filter({ visible: true }).first()).toBeVisible();
+});

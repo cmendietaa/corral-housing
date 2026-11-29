@@ -667,7 +667,7 @@ export function Board({
       </div>
 
       {/* Phones: List / Map / Status switch */}
-      <div className="fixed inset-x-0 bottom-6 z-40 flex justify-center lg:hidden">
+      <nav aria-label="Views" className="fixed inset-x-0 bottom-6 z-40 flex justify-center lg:hidden">
         <div role="group" aria-label="View" className="inline-flex rounded-full bg-sea-800 p-1 shadow-lg">
           {(
             [
@@ -701,7 +701,7 @@ export function Board({
             </button>
           ))}
         </div>
-      </div>
+      </nav>
 
       {sheet ? (
         <PlaceSheet

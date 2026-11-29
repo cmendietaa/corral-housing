@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-shell">
+      <main className="flex flex-col">
       <Hero />
       <Wave color="var(--color-sea-700)" back="var(--color-sea-500)" bg="bg-sea-800" />
       <RoundItUp />
@@ -22,6 +23,7 @@ export default function Home() {
       <WhatsInside />
       <Wave color="var(--color-sea-900)" back="var(--color-sea-700)" bg="bg-sunset-300" />
       <Closing />
+      </main>
       <FenceFooter />
     </div>
   );

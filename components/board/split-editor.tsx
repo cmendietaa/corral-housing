@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { QUICK } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
@@ -218,8 +218,34 @@ export function SplitEditor({
                       {ROOM_LABEL[t]}
                     </label>
                   ))}
+                  {rooms.length > 1 ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove room ${i + 1}`}
+                      onClick={() => {
+                        setRooms((list) => list.filter((_, j) => j !== i));
+                        setRoomWho([]);
+                      }}
+                      className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-700 hover:bg-shell-mid hover:text-tar"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
               ))}
+              {rooms.length < 12 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRooms((list) => [...list, "single"]);
+                    setRoomWho([]);
+                  }}
+                  className="inline-flex h-8 items-center gap-1 rounded-full px-1 text-[13px] font-semibold text-sea-700 hover:text-sea-900"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
+                  Add a room
+                </button>
+              ) : null}
               <p className="text-xs text-stone-700">
                 {roomRows.length === people ? "A single pays more than a spot in a shared room." : `These rooms fit ${roomRows.length}; ${people} are living here.`}
               </p>

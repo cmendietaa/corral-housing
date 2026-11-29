@@ -110,7 +110,7 @@ export const ListingRow = forwardRef<HTMLElement, Props>(function ListingRow(
         "grid cursor-pointer scroll-mt-28 items-center gap-3 rounded-[24px] p-2.5 transition-colors",
         "grid-cols-[84px_minmax(0,1fr)_auto] lg:grid-cols-[24px_112px_minmax(0,1fr)_auto] lg:pr-3.5",
         selected ? "bg-sea-100" : "hover:bg-shell-mid",
-        closed && "opacity-55"
+        closed && "[&_.font-display]:text-stone-700"
       )}
     >
       {/* Col 1 (desktop): compare check and star */}

@@ -147,7 +147,7 @@ export function SendToCorral({ signedIn, boards }: { signedIn: boolean; boards: 
         ) : waiting ? (
           <div role="status" className="flex flex-col items-center py-20 text-center">
             <FenceRow />
-            <p className="mt-5 font-display text-[22px]">Waiting for the listing…</p>
+            <h1 className="mt-5 font-display text-[22px]">Waiting for the listing…</h1>
           </div>
         ) : (
           <div className="flex flex-col items-center py-16 text-center">
