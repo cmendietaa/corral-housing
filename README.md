@@ -3,11 +3,11 @@
 [![CI](https://github.com/cmendietaa/corral-housing/actions/workflows/ci.yml/badge.svg)](https://github.com/cmendietaa/corral-housing/actions/workflows/ci.yml)
 
 **One board for a roommate group's housing hunt in Isla Vista and Goleta.**
-Save places from any listing site, see them on one map, compare two or three side by side, and give each place a status and one next step with an owner and a due date.
+Save places from any listing site, see them on one map, rank them against what matters to you, work out how to split the rent, compare two or three side by side, and give each place a status and one next step with an owner and a due date.
 
 **Live:** https://corral-housing.vercel.app · **Try the demo (no account):** https://corral-housing.vercel.app/demo
 
-![The demo board: places by street on the left, a map of Isla Vista with rent tags on the right, and the selected place's card](docs/screenshots/board.png)
+![A walkthrough of the demo board: opening a place from its map pin, moving a card on the Status tab, then Rank and Compare](docs/screenshots/walkthrough.gif)
 
 ## Why
 
@@ -21,19 +21,28 @@ UCSB roommate groups look for a whole house or apartment together, but the searc
 | **Autofill** | Paste the listing's text or add up to 3 screenshots of it (a post, a group chat, a listing page), and the form fills itself in for review. An OpenAI model reads both when a key is set, with a rule-based reader as the free fallback for text. Screenshots are shrunk in the browser and never stored. **Fill from link** reads the one listing page a person pasted, for facts only (see below). |
 | **Send to Corral** | A bookmark (computer) or Share-sheet Shortcut (iPhone), set up in Board settings, sends Corral the listing you're looking at from your own browser: rendered text, so rents a site loads with JavaScript come along, and it works on sites Corral won't fetch itself. Lands on `/send`, you pick a board, and it opens straight into Round it up. Adds to pasting a link; doesn't replace it. |
 | **Linked map** | Rent tags on a MapLibre map, colored by status. Selecting a row selects its tag and the reverse. Pins are placed from the address automatically (OpenStreetMap's building outline when it has one, else the US Census Geocoder; both free); drag a pin to fine-tune it. |
-| **Compare** | Check two or three places for a side-by-side table in a fixed row order, with the best value per row highlighted. Unknown rent never counts as "within budget". |
+| **Rank** | Set must-haves (max rent per person, bedrooms, move-in date, laundry, parking) and how much each factor counts. Places that fit are scored out of 5 stars with the reasons beside them ("about 1 min bike to campus", "only $200 under your max"); the rest are held back with what's missing. Priorities are per person, kept on their device. |
+| **Rent splitting** | Each place records whether its price is for the whole place, per person, or just your part (sublets). Set how many people will live there, including spots to fill. The split starts undecided and shows a range (a spot in a shared room up to a room of your own), then can be set evenly, by room (a single pays about a third more than a spot in a double), or by hand, with the total checking itself. Rank uses your own share once a split names you. |
+| **Compare** | Rope in two or three places for a side-by-side table in a fixed row order, with the best value per row highlighted. Unknown rent never counts as "within budget". |
 | **Follow-through** | Six PRD statuses (Considering to Unavailable), a shortlist star, and one next step per place with an owner and a due date. A Status tab shows the kanban. |
 | **Private boards** | Google sign-in, invite links that expire after 7 days, and Postgres row-level security so only members can read or write a board. |
 | **Tour photos** | Roommates add up to 8 photos per place from a tour; the first replaces Street View everywhere the place appears. Photos are shrunk in the browser (which also strips GPS and other EXIF data) and stored in a private Supabase bucket readable only by board members. |
 | **Live + commute** | Roommates' changes appear without reloading (on the demo, open it in two tabs to see it). Each pinned place shows about how long the bike and walk to UCSB is, and Compare highlights the shortest. |
-| **Phone-ready** | List, map and status views with a place sheet, all usable at 375px. |
+| **Phone-ready** | List, map, status and rank views with a place sheet, all usable at 375px. |
+| **Motion and access** | Cards move to where they go (a status change flies the card to its column, Rank re-orders smoothly, a place opens from its map pin), with short confirmations for starring, saving and splitting. Everything stays still for reduced motion, and axe-core reports no WCAG 2.1 AA violations on the main screens. |
+
+![The demo board: places by street on the left, a map of Isla Vista with rent tags on the right, and the selected place's card](docs/screenshots/board.png)
+
+![Rank: must-haves and priorities on the left, places scored out of 5 stars with reasons on the right](docs/screenshots/rank.png)
 
 <p>
-  <img src="docs/screenshots/compare.png" alt="Comparing three places with the best values highlighted and unknowns marked" width="62%">
+  <img src="docs/screenshots/split.png" alt="Splitting $7,200 by room: one double and two singles, each person's amount beside their name" width="62%">
   <img src="docs/screenshots/phone-sheet.png" alt="The place sheet on a phone" width="30%">
 </p>
 
-![The Status tab: kanban columns for each status and a Washed out shelf](docs/screenshots/status.png)
+![Comparing three places with the best values highlighted and unknowns marked](docs/screenshots/compare.png)
+
+![The Status tab: a tall fence board for each stage and a Washed out shore](docs/screenshots/status.png)
 
 ## Design identity
 
@@ -101,7 +110,8 @@ supabase/tests/         rls_check.sql: owner, invited member, outsider and anon 
 - **Live updates reload the snapshot.** Supabase Realtime streams listing and member changes (filtered by RLS, so only members hear them); the board refetches after a 300 ms debounce instead of merging events, which is simpler and fine at a few changes a day.
 - **Tour photos: index first, then upload.** A `listing_photos` row is inserted first (RLS checks membership and an 8-photo cap), the storage path is derived from it in Postgres, and the bucket's policy only accepts uploads to indexed paths, so the table and bucket can't drift and nobody can drop arbitrary files in. Signed links last an hour and the board refreshes them.
 - **Commute is an estimate, not a route.** Straight-line distance to the Pardall entrance times 1.3, at walking and biking speeds. No paid directions API, and it's always shown as "about".
-- **Per-person rent divides by group size**, not bedrooms, because the group splits the rent.
+- **Per-person rent divides by the people living there**, not bedrooms: groups share rooms, fill extra rooms and sublet. The default assumes the whole group lives there with no empty rooms and splits evenly; doubles aren't penalized in Rank, triples a little. Splits are stored per place as JSON (`mode`, rooms, shares) validated with Zod before saving and size-checked in Postgres.
+- **Rank is explainable, not a black box.** Each factor is scored 0–1 and weighted by how much it counts to you; the card shows the strongest reasons for and against, and "See the math" opens the breakdown. Unknown facts lower confidence ("~3.8") instead of counting as good or bad.
 - **MapLibre v5 with OpenFreeMap tiles.** No API key, styled to the palette. v6's ES-module worker doesn't load through Next's bundler, so it stays pinned to v5.
 - **Street View is optional and fenced in.** Photos go through a server proxy so the key never reaches the browser, only coordinates around Isla Vista and Goleta are allowed, and the key is restricted to the Street View Static API with a daily cap. Without `GOOGLE_MAPS_API_KEY`, frames show a neutral placeholder and no request is made.
 
@@ -125,15 +135,21 @@ Apply the database schema to your own Supabase project with `supabase link` and 
 ## Tests
 
 ```bash
-npm run lint && npm test && npm run build                       # 99 unit tests (Vitest)
-npm run test:e2e                                                # 34 Playwright tests, desktop and iPhone
+npm run lint && npm test && npm run build                       # 208 unit tests (Vitest)
+npm run test:e2e                                                # 113 Playwright runs: desktop Chrome, iPhone and Safari (WebKit)
 E2E_BASE_URL=https://corral-housing.vercel.app npm run test:e2e # same, against production
 supabase db query --remote -f supabase/tests/rls_check.sql     # RLS checks, rolled back
 ```
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · Supabase (Google auth, Postgres, RLS) · MapLibre GL + OpenFreeMap · Zod · OpenAI (structured output) · Vitest · Playwright · Vercel
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · Motion · Supabase (Google auth, Postgres, RLS, Realtime, Storage) · MapLibre GL + OpenFreeMap · Zod · OpenAI (structured output) · Vitest · Playwright · Vercel
+
+## What I'd build next
+
+- **The crew's ranking.** Rank today answers "what fits on paper". A second view would let each roommate order their own favorites (and mark a place they can't live in), combined fairly so everyone counts equally, to catch what Corral can't see: the interior, friends next door, the feel of the street. Where the facts and the crew disagree is the most useful thing to show.
+- **Drag cards on Status** on desktop, alongside the one-tap "Move to…".
+- **A native share extension** to replace the iPhone Shortcut for Send to Corral.
 
 ---
 
